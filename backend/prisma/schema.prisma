@@ -1,0 +1,168 @@
+generator client {
+  provider      = "prisma-client-js"
+  binaryTargets = ["native", "linux-musl-openssl-3.0.x", "debian-openssl-3.0.x"]
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum SessionStatus {
+  ACTIVE
+  LOST
+  WON
+  FINISHED
+}
+
+enum AnswerResult {
+  WIN
+  LOSE
+  INVALID
+  CRAFT
+  STORY
+}
+
+model User {
+  id           String   @id @default(cuid())
+  username     String   @unique
+  email        String   @unique
+  passwordHash String
+  bio          String   @default("")
+  createdAt    DateTime @default(now())
+
+  sessions     GameSession[]
+  customGames  CustomGame[]
+  likes        GameLike[]
+  leaderboard  Leaderboard[]
+  statistics   UserStatistics?
+}
+
+model GameMode {
+  id          Int     @id @default(autoincrement())
+  slug        String  @unique
+  name        String
+  description String
+  rules       String
+  sortOrder   Int     @default(0)
+  isActive    Boolean @default(true)
+
+  sessions    GameSession[]
+  leaderboard Leaderboard[]
+  customGames CustomGame[]
+}
+
+model GameSession {
+  id           String        @id @default(cuid())
+  accessKey    String
+  userId       String?
+  modeId       Int
+  customGameId String?
+  status       SessionStatus @default(ACTIVE)
+  score        Int           @default(0)
+  turnCount    Int           @default(0)
+  startItem    String
+  currentItem  String
+  state        Json
+  startedAt    DateTime      @default(now())
+  endedAt      DateTime?
+
+  user         User?         @relation(fields: [userId], references: [id], onDelete: SetNull)
+  mode         GameMode      @relation(fields: [modeId], references: [id])
+  customGame   CustomGame?   @relation(fields: [customGameId], references: [id], onDelete: SetNull)
+  answers      GameAnswer[]
+
+  @@index([userId, startedAt])
+  @@index([modeId, score])
+  @@index([customGameId, score])
+  @@index([status])
+}
+
+model GameAnswer {
+  id          String       @id @default(cuid())
+  sessionId   String
+  turn        Int
+  input       String
+  previous    String
+  result      AnswerResult
+  explanation String
+  emoji       String       @default("")
+  data        Json?
+  createdAt   DateTime     @default(now())
+
+  session     GameSession  @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+
+  @@unique([sessionId, turn])
+}
+
+model CustomGame {
+  id          String   @id @default(cuid())
+  authorId    String
+  modeId      Int
+  title       String
+  description String
+  startItem   String
+  rule        String   @default("")
+  isPublic    Boolean  @default(true)
+  likesCount  Int      @default(0)
+  playsCount  Int      @default(0)
+  createdAt   DateTime @default(now())
+
+  author      User          @relation(fields: [authorId], references: [id], onDelete: Cascade)
+  mode        GameMode      @relation(fields: [modeId], references: [id])
+  likes       GameLike[]
+  sessions    GameSession[]
+
+  @@index([isPublic, likesCount])
+  @@index([isPublic, createdAt])
+  @@index([authorId])
+}
+
+model GameLike {
+  userId       String
+  customGameId String
+  createdAt    DateTime @default(now())
+
+  user         User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+  customGame   CustomGame @relation(fields: [customGameId], references: [id], onDelete: Cascade)
+
+  @@id([userId, customGameId])
+  @@index([customGameId])
+}
+
+model Leaderboard {
+  id         String   @id @default(cuid())
+  userId     String
+  modeId     Int
+  bestScore  Int
+  sessionId  String
+  achievedAt DateTime @default(now())
+
+  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  mode       GameMode @relation(fields: [modeId], references: [id])
+
+  @@unique([userId, modeId])
+  @@index([modeId, bestScore(sort: Desc)])
+}
+
+model UserStatistics {
+  userId       String    @id
+  gamesPlayed  Int       @default(0)
+  gamesWon     Int       @default(0)
+  totalScore   Int       @default(0)
+  bestScore    Int       @default(0)
+  totalAnswers Int       @default(0)
+  lastPlayedAt DateTime?
+
+  user         User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+/// Cache for Infinite Craft so the same pair always produces the same result.
+model CraftRecipe {
+  id          String   @id @default(cuid())
+  pairKey     String   @unique
+  result      String
+  emoji       String
+  description String
+  createdAt   DateTime @default(now())
+}

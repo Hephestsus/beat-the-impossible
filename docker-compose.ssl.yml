@@ -1,0 +1,13 @@
+# HTTPS override. Use together with the main file:
+#   docker compose -f docker-compose.yml -f docker-compose.ssl.yml up -d
+# Requires nginx/ssl.conf (copy of nginx/ssl.conf.example with your domain) and
+# a certificate in /etc/letsencrypt (see README).
+services:
+  web:
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./nginx/ssl.conf:/etc/nginx/conf.d/default.conf:ro
+      - /etc/letsencrypt:/etc/letsencrypt:ro
+      - /var/www/certbot:/var/www/certbot:ro

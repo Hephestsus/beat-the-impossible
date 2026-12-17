@@ -1,0 +1,52 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: Arial, Helvetica, system-ui, sans-serif;
+}
+
+@layer base {
+  html {
+    background: #fafafa;
+    color: #111;
+  }
+  body {
+    @apply font-sans text-[15px] leading-normal;
+  }
+  a {
+    @apply underline underline-offset-2;
+  }
+  h1 {
+    @apply text-2xl font-bold;
+  }
+  h2 {
+    @apply text-lg font-bold;
+  }
+}
+
+@layer components {
+  .btn {
+    @apply inline-block cursor-pointer whitespace-nowrap border border-black bg-white px-3 py-1.5 text-sm text-black no-underline
+      hover:bg-gray-100 active:translate-y-px disabled:cursor-not-allowed disabled:opacity-50;
+  }
+  .btn-primary {
+    @apply bg-black text-white hover:bg-gray-800;
+  }
+  .btn-sm {
+    @apply px-2 py-0.5 text-xs;
+  }
+  .input {
+    @apply w-full border border-gray-400 bg-white px-2 py-1.5 text-black outline-none focus:border-black;
+  }
+  .box {
+    @apply border border-gray-300 bg-white p-3;
+  }
+  .muted {
+    @apply text-gray-500;
+  }
+  .err {
+    @apply text-sm text-red-700;
+  }
+  .tag {
+    @apply inline-block border border-gray-300 px-1.5 text-xs text-gray-600;
+  }
+}
