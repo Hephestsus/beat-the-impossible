@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { ErrorText, Loading } from "../components/ui";
 import { useGameSession } from "../hooks/useGameSession";
 import { useModes } from "../hooks/useModes";
@@ -27,10 +27,7 @@ export default function CraftGame() {
   }, [g.loading, g.session]);
 
   const inventory: Element[] = g.session?.state.inventory ?? [];
-  const shown = useMemo(
-    () => (filter ? inventory.filter((e) => e.name.toLowerCase().includes(filter.toLowerCase())) : inventory),
-    [inventory, filter],
-  );
+  const shown = filter ? inventory.filter((e) => e.name.toLowerCase().includes(filter.toLowerCase())) : inventory;
 
   if (g.loading) return <Loading />;
   if (!g.session) return g.error ? <ErrorText error={g.error} /> : <Loading text="Gathering the elements..." />;
