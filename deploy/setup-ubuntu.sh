@@ -29,7 +29,9 @@ if sudo iptables -L INPUT -n | grep -q "REJECT"; then
     sudo iptables -C INPUT -p tcp --dport "$port" -m state --state NEW -j ACCEPT 2>/dev/null ||
       sudo iptables -I INPUT 1 -p tcp --dport "$port" -m state --state NEW -j ACCEPT
   done
-  sudo apt-get install -y iptables-persistent >/dev/null 2>&1 || true
+  echo iptables-persistent iptables-persistent/autosave_v4 boolean true | sudo debconf-set-selections
+  echo iptables-persistent iptables-persistent/autosave_v6 boolean true | sudo debconf-set-selections
+  sudo DEBIAN_FRONTEND=noninteractive apt-get install -y iptables-persistent >/dev/null 2>&1 || true
   sudo netfilter-persistent save || true
 fi
 
